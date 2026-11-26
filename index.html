@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartSpend Admin Control Panel</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-row">
+        <div class="brand-badge">₹</div>
+        <div>
+          <h1>SmartSpend Admin</h1>
+          <p class="sub">Privacy-First Web Control Panel • smart-spend-496ab</p>
+        </div>
+      </div>
+
+      <p class="sub">Sign in from any browser or device with your authorized Firebase Admin credentials to manage feature flags, Free/Pro plans, announcements, and AI backend health.</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="adminEmail">Admin Email</label>
+          <input id="adminEmail" type="email" placeholder="admin@smartspend.app" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-full">Sign In to Admin Panel</button>
+      </form>
+
+      <div style="display:flex; justify-content:space-between; margin-top:12px; gap:8px;">
+        <button id="forgotPwBtn" type="button" class="btn btn-secondary btn-sm" style="flex:1;">Forgot Password</button>
+        <button id="demoModeBtn" type="button" class="btn btn-mint btn-sm" style="flex:1;">Preview Demo Mode</button>
+      </div>
+
+      <div id="loginAlert" class="alert alert-error hidden"></div>
+      <div id="loginInfo" class="alert alert-info hidden"></div>
+
+      <p class="sub" style="margin-top:16px; font-size:12px;">
+        Privacy Architecture: Admin accounts manage app configuration &amp; subscription tiers only — private user transaction ledgers remain strictly isolated to each user's UID.
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN ADMIN SHELL -->
+  <div id="adminShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="backdrop"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-badge" style="width:36px; height:36px; font-size:18px;">₹</div>
+          <div>
+            <div style="font-weight:700; font-size:15px;">SmartSpend</div>
+            <div style="font-size:11px; color:#9CA3AF;">Web Admin Console</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="overview">Overview &amp; Health</button>
+        <button class="nav-item" data-tab="users">Users &amp; Pro Plans</button>
+        <button class="nav-item" data-tab="flags">Feature Flags &amp; Broadcasts</button>
+        <button class="nav-item" data-tab="pricing">Pricing &amp; Paywall</button>
+        <button class="nav-item" data-tab="backend">FastAPI AI Backend</button>
+        <button class="nav-item" data-tab="audit">Admin Audit &amp; Access</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="adminIdentity" style="font-size:12px; color:#9CA3AF; word-break:break-all;"></div>
+        <button id="logoutBtn" class="btn btn-danger btn-sm" style="width:100%;">Log Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuBtn" class="menu-btn">☰</button>
+          <h2 id="pageTitle" style="font-size:18px; font-weight:700;">Overview &amp; Health</h2>
+        </div>
+        <div class="topbar-right">
+          <span id="modeBadge" class="pill pill-mint">Live Firebase</span>
+          <button id="refreshAllBtn" class="btn btn-secondary btn-sm">Refresh</button>
+          <button id="themeToggleBtn" class="btn btn-secondary btn-sm">Dark Mode</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel">
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Registered Cloud Users</div>
+              <div id="kpiTotalUsers" class="kpi-value">0</div>
+              <div class="kpi-sub">Synced profiles in Firestore</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">SmartSpend Pro Users</div>
+              <div id="kpiProUsers" class="kpi-value" style="color:var(--mint-dark);">0</div>
+              <div class="kpi-sub">Monthly / Yearly / Lifetime</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Free Plan Users</div>
+              <div id="kpiFreeUsers" class="kpi-value" style="color:var(--indigo);">0</div>
+              <div class="kpi-sub">Core privacy tier active</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Maintenance Mode</div>
+              <div id="kpiMaintenance" class="kpi-value">OFF</div>
+              <div id="kpiMinVersion" class="kpi-sub">Min App Version: 3.0.0</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-title">Active App Controls Summary</div>
+              <div id="overviewFlagsList" style="display:flex; flex-direction:column; gap:10px; font-size:14px;"></div>
+            </div>
+            <div class="card">
+              <div class="section-title">Recent Admin Actions</div>
+              <div id="overviewAuditList" style="display:flex; flex-direction:column; gap:10px; font-size:13.5px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: USERS & SUBSCRIPTIONS -->
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="card">
+            <div class="section-title">
+              <span>Registered Users &amp; Pro Entitlements</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input id="userSearchInput" type="search" placeholder="Search name, email, UID..." style="padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-alt); color:var(--text);" />
+                <select id="userTierFilter" style="padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-alt); color:var(--text);">
+                  <option value="ALL">All Tiers</option>
+                  <option value="FREE">Free Only</option>
+                  <option value="PRO">Pro Only</option>
+                  <option value="SUSPENDED">Suspended</option>
+                </select>
+              </div>
+            </div>
+            <p class="sub" style="margin-bottom:14px; font-size:12.5px; color:var(--text-muted);">
+              Privacy Notice: You manage plan entitlements and account safety flags here. Individual user transactions, notes, and receipts are blocked from admin reads by Firestore Security Rules.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email / UID</th>
+                    <th>Plan Tier</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: REMOTE FEATURE FLAGS & BROADCASTS -->
+        <section id="tab-flags" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-title">Remote Kill Switches &amp; App Limits</div>
+              <div class="toggle-row">
+                <div>
+                  <h4>Maintenance Mode</h4>
+                  <p>Display a maintenance banner across all Android clients immediately.</p>
+                </div>
+                <label class="switch"><input id="flagMaintenance" type="checkbox"><span class="slider"></span></label>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="flagMaintenanceMsg">Maintenance Message</label>
+                <input id="flagMaintenanceMsg" type="text" placeholder="Scheduled maintenance in progress. Offline mode remains available." />
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <h4>Enable Financial SMS Import Globally</h4>
+                  <p>Instant remote kill switch for Play Store SMS policy compliance.</p>
+                </div>
+                <label class="switch"><input id="flagSmsImport" type="checkbox"><span class="slider"></span></label>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <h4>Enable FastAPI Cloud AI Insights</h4>
+                  <p>Turn off globally to force 100% on-device LocalInsightsEngine fallback.</p>
+                </div>
+                <label class="switch"><input id="flagCloudAi" type="checkbox"><span class="slider"></span></label>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <h4>Enable Approved Partner / AA Sync</h4>
+                  <p>Keep OFF until an official RBI Account Aggregator agreement is live.</p>
+                </div>
+                <label class="switch"><input id="flagPartnerSync" type="checkbox"><span class="slider"></span></label>
+              </div>
+
+              <div class="grid-2" style="margin-top:12px;">
+                <div class="field" style="margin-top:0;">
+                  <label for="flagFreeOcrLimit">Free Plan Monthly OCR Limit</label>
+                  <input id="flagFreeOcrLimit" type="number" min="0" max="100" value="5" />
+                </div>
+                <div class="field" style="margin-top:0;">
+                  <label for="flagMinVersion">Min Supported Version</label>
+                  <input id="flagMinVersion" type="text" value="3.0.0" />
+                </div>
+              </div>
+
+              <button id="saveFlagsBtn" class="btn btn-primary btn-full">Publish Feature Flags Live</button>
+            </div>
+
+            <div class="card">
+              <div class="section-title">In-App Announcement Broadcast</div>
+              <div class="toggle-row">
+                <div>
+                  <h4>Show Announcement Banner on Home Screen</h4>
+                  <p>Push tips, festival budget reminders, or release notes to all Android users.</p>
+                </div>
+                <label class="switch"><input id="flagAnnouncementActive" type="checkbox"><span class="slider"></span></label>
+              </div>
+              <div class="field">
+                <label for="flagAnnouncementTitle">Announcement Title</label>
+                <input id="flagAnnouncementTitle" type="text" placeholder="e.g. SmartSpend v3.1 is Live!" />
+              </div>
+              <div class="field">
+                <label for="flagAnnouncementBody">Announcement Message</label>
+                <textarea id="flagAnnouncementBody" rows="4" placeholder="Short, helpful message displayed cleanly on the Home Dashboard."></textarea>
+              </div>
+              <button id="saveAnnouncementBtn" class="btn btn-mint btn-full">Save &amp; Broadcast Banner</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PRICING & PAYWALL -->
+        <section id="tab-pricing" class="tab-panel hidden">
+          <div class="card" style="max-width:720px;">
+            <div class="section-title">SmartSpend Pro Pricing Display &amp; Promo Banner</div>
+            <p class="sub" style="margin-bottom:14px; font-size:13px; color:var(--text-muted);">
+              Controls remote paywall copy &amp; displayed INR fallback labels in Firestore (`app_config/pricing`). Actual billing charges follow your Google Play Console SKU prices.
+            </p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="priceMonthly">Pro Monthly Label (INR)</label>
+                <input id="priceMonthly" type="text" value="₹99" />
+              </div>
+              <div class="field">
+                <label for="priceYearly">Pro Yearly Label (INR)</label>
+                <input id="priceYearly" type="text" value="₹799" />
+              </div>
+              <div class="field">
+                <label for="priceLifetime">Pro Lifetime Label (INR)</label>
+                <input id="priceLifetime" type="text" value="₹1,999" />
+              </div>
+              <div class="field">
+                <label for="priceYearlyBadge">Yearly Discount Badge</label>
+                <input id="priceYearlyBadge" type="text" value="Save 33%" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="pricePromoText">Paywall Promo Banner (optional)</label>
+              <input id="pricePromoText" type="text" placeholder="e.g. Launch Offer: Save 33% on SmartSpend Pro Yearly!" />
+            </div>
+            <button id="savePricingBtn" class="btn btn-primary btn-full">Save Pricing Config</button>
+          </div>
+        </section>
+
+        <!-- TAB 5: FASTAPI AI BACKEND -->
+        <section id="tab-backend" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-title">FastAPI AI Server Connection</div>
+              <div class="field">
+                <label for="backendUrlInput">FastAPI Base URL</label>
+                <input id="backendUrlInput" type="url" placeholder="http://localhost:8000" value="http://localhost:8000" />
+              </div>
+              <div class="field">
+                <label for="backendAdminKeyInput">X-Admin-Key Secret (matches backend .env)</label>
+                <input id="backendAdminKeyInput" type="password" placeholder="Enter ADMIN_API_KEY" />
+              </div>
+              <div style="display:flex; gap:10px; margin-top:14px;">
+                <button id="testBackendBtn" class="btn btn-primary" style="flex:1;">Check Health &amp; Stats</button>
+                <button id="loadBackendLogsBtn" class="btn btn-secondary" style="flex:1;">Load Backend Logs</button>
+              </div>
+              <pre id="backendResultBox" style="margin-top:14px; padding:12px; border-radius:12px; background:var(--surface-alt); font-size:12.5px; overflow:auto; max-height:260px;">Not checked yet.</pre>
+            </div>
+
+            <div class="card">
+              <div class="section-title">Test Privacy Filter &amp; Categorizer Live</div>
+              <div class="field">
+                <label for="testMerchantInput">Merchant Token (try "Swiggy" or "Your OTP is 482910")</label>
+                <input id="testMerchantInput" type="text" value="Swiggy Order #4291" />
+              </div>
+              <button id="runCatTestBtn" class="btn btn-mint btn-full">Test /transactions/categorize</button>
+              <pre id="catTestResultBox" style="margin-top:14px; padding:12px; border-radius:12px; background:var(--surface-alt); font-size:12.5px; overflow:auto;">Run a test to verify deterministic categorization &amp; HTTP 422 OTP rejection.</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: AUDIT LOGS & ADMIN ACCESS -->
+        <section id="tab-audit" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-title">
+                <span>Authorized Admins (`admins` collection)</span>
+              </div>
+              <div class="field">
+                <label for="newAdminUid">Firebase User UID</label>
+                <input id="newAdminUid" type="text" placeholder="Paste Firebase Auth UID" />
+              </div>
+              <div class="field">
+                <label for="newAdminEmail">Admin Email</label>
+                <input id="newAdminEmail" type="email" placeholder="co-admin@smartspend.app" />
+              </div>
+              <button id="addAdminBtn" class="btn btn-primary btn-full">Grant Admin Access</button>
+              <div id="adminsList" style="margin-top:16px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-title">
+                <span>Immutable Admin Audit Trail</span>
+                <button id="exportAuditCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Action</th>
+                      <th>Admin</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
